@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxApp - Aplikasi Perpajakan</title>
+    <meta name="description" content="Aplikasi Perpajakan dengan Kalkulator Pajak dan PPH 21">
+    <meta name="theme-color" content="#1a73e8">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --secondary: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc04;
+            --dark: #202124;
+            --light: #f8f9fa;
+            --gray: #5f6368;
+            --white: #ffffff;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--white);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1.5rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--white);
+        }
+
+        .nav-tab:hover {
+            background: var(--white);
+        }
+
+        /* Main Content */
+        main {
+            padding: 1.5rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #e8eaed;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-icon.blue { background: #e8f0fe; color: var(--primary); }
+        .card-icon.green { background: #e6f4ea; color: var(--secondary); }
+        .card-icon.red { background: #fce8e6; color: var(--danger); }
+        .card-icon.yellow { background: #fef7e0; color: var(--warning); }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e8eaed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background: var(--white);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group .hint {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.3rem;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid #e8eaed;
+        }
+
+        .btn-secondary:hover {
+            background: #e8eaed;
+        }
+
+        /* Result Box */
+        .result-box {
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+            color: var(--white);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .result-label {
+            opacity: 0.9;
+        }
+
+        .result-value {
+            font-weight: 600;
+        }
+
+        /* Tax Brackets Table */
+        .tax-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .tax-table th,
+        .tax-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .tax-table th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .tax-table tr:hover {
+            background: var(--light);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e8f0fe;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .info-box.warning {
+            background: #fef7e0;
+            border-left-color: var(--warning);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: var(--white);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        footer p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8eaed;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive for Web */
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 600px;
+                margin: 2rem auto;
+                border-radius: 20px;
+                overflow: hidden;
+            }
+
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>📊 TaxApp</h1>
+            <p>Aplikasi Perpajakan Indonesia</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <div class="nav-tab active" data-page="calculator">Kalkulator</div>
+            <div class="nav-tab" data-page="pph21">PPH 21</div>
+            <div class="nav-tab" data-page="info">Info Pajak</div>
+        </nav>
+
+        <main>
+            <!-- Tax Calculator Page -->
+            <div class="page active" id="calculator">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon blue">💰</div>
+                        <div class="card-title">Kalkulator Pajak Penghasilan</div>
+                    </div>
+                    
+                    <form id="taxForm">
+                        <div class="form-group">
+                            <label>Ghasilan Bulanan (Rp)</label>
+                            <input type="text" id="monthlyIncome" placeholder="Contoh: 10.000.000" onkeyup="formatRupiah(this)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Periode</label>
+                            <select id="period">
+                                <option value="12">Bulanan</option>
+                                <option value="1">Tahunan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>StatusPTKP</label>
+                            <select id="ptkp">
+                                <option value="54000000">TK/0 - Tidak Kawin (Rp 54.000.000)</option>
+                                <option value="58500000">TK/1 - Tidak Kawin + 1 Tanggungan (Rp 58.500.000)</option>
+                                <option value="63000000">TK/2 - Tidak Kawin + 2 Tanggungan (Rp 63.000.000)</option>
+                                <option value="67500000">TK/3 - Tidak Kawin + 3 Tanggungan (Rp 67.500.000)</option>
+                                <option value="58500000">K/0 - Kawin (Rp 58.500.000)</option>
+                                <option value="63000000">K/1 - Kawin + 1 Tanggungan (Rp 63.000.000)</option>
+                                <option value="67500000">K/2 - Kawin + 2 Tanggungan (Rp 67.500.000)</option>
+                                <option value="72000000">K/3 - Kawin + 3 Tanggungan (Rp 72.000.000)</option>
+                            </select>
+                            <div class="hint">PTKP = Penghasilan Tidak Kena Pajak</div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="calculateTax()">Hitung Pajak</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm('taxForm')">Reset</button>
+                    </form>
+
+                    <div class="result-box" id="taxResult">
+                        <div class="result-row">
+                            <span class="result-label">Gajaan Kotor Tahunan</span>
+                            <span class="result-value" id="grossAnnual">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">PTKP</span>
+                            <span class="result-value" id="ptkpValue">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">PKP (Penghasilan Kena Pajak)</span>
+                            <span class="result-value" id="pkpValue">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Pajak Tahunan</span>
+                            <span class="result-value" id="annualTax">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Pajak Bulanan</span>
+                            <span class="result-value" id="monthlyTax">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Gisipasi Bersih Bulanan</span>
+                            <span class="result-value" id="netMonthly">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>Tarif PPh Pasal 21 (2024):</strong><br>
+                    • 5% untuk PKP sampai dengan Rp 60.000.000<br>
+                    • 15% untuk PKP Rp 60.000.001 - Rp 250.000.000<br>
+                    • 25% untuk PKP Rp 250.000.001 - Rp 500.000.000<br>
+                    • 30% untuk PKP di atas Rp 500.000.000
+                </div>
+            </div>
+
+            <!-- PPH 21 Page -->
+            <div class="page" id="pph21">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon green">👤</div>
+                        <div class="card-title">Kalkulator PPH 21</div>
+                    </div>
+                    
+                    <form id="pph21Form">
+                        <div class="form-group">
+                            <label>Jenis Karyawan</label>
+                            <select id="employeeType">
+                                <option value="regular">Karyawan Tetap</option>
+                                <option value="contract">Karyawan Kontrak</option>
+                                <option value="freelance">Freelance/Honorarium</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Gajibersih/Bulan (Rp)</label>
+                            <input type="text" id="monthlySalary" placeholder="Contoh: 8.000.000" onkeyup="formatRupiah(this)">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tunjangan/Bulan (Rp)</label>
+                            <input type="text" id="allowance" placeholder="Contoh: 2.000.000" onkeyup="formatRupiah(this)">
+                        </div>
+
+                        <div class="form-group">
+                            <label>BPJS Kesehatan/Bulan (Rp)</label>
+                            <input type="text" id="bpjs" placeholder="Contoh: 150.000" onkeyup="formatRupiah(this)">
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="calculatePPH21()">Hitung PPH 21</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm('pph21Form')">Reset</button>
+                    </form>
+
+                    <div class="result-box" id="pph21Result">
+                        <div class="result-row">
+                            <span class="result-label">Gajibersih + Tunjangan</span>
+                            <span class="result-value" id="grossIncome">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Biaya Jabatan (5%)</span>
+                            <span class="result-value" id="jobCost">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Iuran BPJS</span>
+                            <span class="result-value" id="bpjsValue">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Penghasilan Netto Tahunan</span>
+                            <span class="result-value" id="nettoAnnual">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">PKP</span>
+                            <span class="result-value" id="pkpPPH21">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">PPh 21 Tahunan</span>
+                            <span class="result-value" id="pph21Annual">Rp 0</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">PPh 21 Bulanan</span>
+                            <span class="result-value" id="pph21Monthly">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box warning">
+                    <strong>Catatan:</strong><br>
+                    • Biaya jabatan maksimal 5% dari gaji (maks Rp 500.000/bulan)<br>
+                    • BPJS Kesehatan wajib bagi karyawan<br>
+                    • NPWP wajib untuk perhitungan PPh 21
+                </div>
+            </div>
+
+            <!-- Info Page -->
+            <div class="page" id="info">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon yellow">📖</div>
+                        <div class="card-title">Tarif PPh Pasal 21</div>
+                    </div>
+                    
+                    <table class="tax-table">
+                        <thead>
+                            <tr>
+                                <th>PKP Tahunan</th>
+                                <th>Tarif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Rp 0 - Rp 60.000.000</td>
+                                <td>5%</td>
+                            </tr>
+                            <tr>
+                                <td>Rp 60.000.001 - Rp 250.000.000</td>
+                                <td>15%</td>
+                            </tr>
+                            <tr>
+                                <td>Rp 250.000.001 - Rp 500.000.000</td>
+                                <td>25%</td>
+                            </tr>
+                            <tr>
+                                <td>> Rp 500.000.000</td>
+                                <td>30%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon red">⚠️</div>
+                        <div class="card-title">Status PTKP 2024</div>
+                    </div>
+                    
+                    <table class="tax-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>PTKP/Tahun</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TK/0 (Tidak Kawin)</td>
+                                <td>Rp 54.000.000</td>
+                            </tr>
+                            <tr>
+                                <td>TK/1 (Tidak Kawin + 1 Tanggungan)</td>
+                                <td>Rp 58.500.000</td>
+                            </tr>
+                            <tr>
+                                <td>TK/2 (Tidak Kawin + 2 Tanggungan)</td>
+                                <td>Rp 63.000.000</td>
+                            </tr>
+                            <tr>
+                                <td>TK/3 (Tidak Kawin + 3 Tanggungan)</td>
+                                <td>Rp 67.500.000</td>
+                            </tr>
+                            <tr>
+                                <td>K/0 (Kawin)</td>
+                                <td>Rp 58.500.000</td>
+                            </tr>
+                            <tr>
+                                <td>K/1 (Kawin + 1 Tanggungan)</td>
+                                <td>Rp 63.000.000</td>
+                            </tr>
+                            <tr>
+                                <td>K/2 (Kawin + 2 Tanggungan)</td>
+                                <td>Rp 67.500.000</td>
+                            </tr>
+                            <tr>
+                                <td>K/3 (Kawin + 3 Tanggungan)</td>
+                                <td>Rp 72.000.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon blue">💡</div>
+                        <div class="card-title">Tentang Aplikasi</div>
+                    </div>
+                    <p style="font-size: 0.9rem; line-height: 1.6;">
+                        <strong>TaxApp</strong> adalah aplikasi perpajakan sederhana yang membantu Anda menghitung:
+                    </p>
+                    <ul style="margin: 1rem 0; padding-left: 1.2rem; font-size: 0.9rem;">
+                        <li>Pajak Penghasilan (PPh) tahunan</li>
+                        <li>PPH 21 untuk karyawan</li>
+                        <li>Informasi tarif pajak terkini</li>
+                    </ul>
+                    <p style="font-size: 0.85rem; color: var(--gray);">
+                        *Hasil perhitungan bersifat simulasi. Untuk perhitungan resmi, konsultasikan dengan pajak konsultan atau accountant.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 TaxApp - Aplikasi Perpajakan</p>
+            <p>Dari Rakyat, Oleh Rakyat, dan Untuk Rakyat</p>
+        </footer>
+    </div>
+
+    <script>
+        // Format Rupiah
+        function formatRupiah(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value) {
+                value = parseInt(value).toLocaleString('id-ID');
+            }
+            input.value = value;
+        }
+
+        // Parse Rupiah to Number
+        function parseRupiah(value) {
+            if (!value) return 0;
+            return parseInt(value.replace(/[^0-9]/g, '')) || 0;
+        }
+
+        // Format Number to Rupiah
+        function toRupiah(number) {
+            return 'Rp ' + number.toLocaleString('id-ID');
+        }
+
+        // Calculate Tax
+        function calculateTax() {
+            const monthlyIncome = parseRupiah(document.getElementById('monthlyIncome').value);
+            const period = parseInt(document.getElementById('period').value);
+            const ptkp = parseInt(document.getElementById('ptkp').value);
+
+            if (monthlyIncome === 0) {
+                alert('Mohon masukkan jumlah gaji!');
+                return;
+            }
+
+            // Calculate annual income
+            const annualIncome = monthlyIncome * period;
+            
+            // Calculate PKP (Taxable Income)
+            const pkp = Math.max(0, annualIncome - ptkp);
+            
+            // Calculate tax based on progressive rates
+            let tax = 0;
+            let remainingPKP = pkp;
+
+            if (remainingPKP > 0) {
+                // 5% for first 60 million
+                const tier1 = Math.min(remainingPKP, 60000000);
+                tax += tier1 * 0.05;
+                remainingPKP -= tier1;
+            }
+
+            if (remainingPKP > 0) {
+                // 15% for 60-250 million
+                const tier2 = Math.min(remainingPKP, 190000000);
+                tax += tier2 * 0.15;
+                remainingPKP -= tier2;
+            }
+
+            if (remainingPKP > 0) {
+                // 25% for 250-500 million
+                const tier3 = Math.min(remainingPKP, 250000000);
+                tax += tier3 * 0.25;
+                remainingPKP -= tier3;
+            }
+
+            if (remainingPKP > 0) {
+                // 30% for above 500 million
+                tax += remainingPKP * 0.30;
+            }
+
+            const monthlyTax = tax / 12;
+            const netMonthly = monthlyIncome - monthlyTax;
+
+            // Display results
+            document.getElementById('grossAnnual').textContent = toRupiah(annualIncome);
+            document.getElementById('ptkpValue').textContent = toRupiah(ptkp);
+            document.getElementById('pkpValue').textContent = toRupiah(pkp);
+            document.getElementById('annualTax').textContent = toRupiah(Math.round(tax));
+            document.getElementById('monthlyTax').textContent = toRupiah(Math.round(monthlyTax));
+            document.getElementById('netMonthly').textContent = toRupiah(Math.round(netMonthly));
+
+            document.getElementById('taxResult').classList.add('show');
+        }
+
+        // Calculate PPH 21
+        function calculatePPH21() {
+            const monthlySalary = parseRupiah(document.getElementById('monthlySalary').value);
+            const allowance = parseRupiah(document.getElementById('allowance').value);
+            const bpjs = parseRupiah(document.getElementById('bpjs').value);
+
+            if (monthlySalary === 0) {
+                alert('Mohon masukkan jumlah gaji!');
+                return;
+            }
+
+            // Gross income monthly
+            const grossIncomeMonthly = monthlySalary + allowance;
+            
+            // Job cost (5% of gross, max 500000)
+            const jobCostMonthly = Math.min(grossIncomeMonthly * 0.05, 500000);
+            
+            // Netto monthly
+            const nettoMonthly = grossIncomeMonthly - jobCostMonthly - bpjs;
+            
+            // Netto annual
+            const nettoAnnual = nettoMonthly * 12;
+            
+            // PTKP
+            const ptkp = 54000000; // Default TK/0
+            
+            // PKP
+            const pkp = Math.max(0, nettoAnnual - ptkp);
+            
+            // Calculate PPH 21
+            let tax = 0;
+            let remainingPKP = pkp;
+
+            if (remainingPKP > 0) {
+                const tier1 = Math.min(remainingPKP, 60000000);
+                tax += tier1 * 0.05;
+                remainingPKP -= tier1;
+            }
+
+            if (remainingPKP > 0) {
+                const tier2 = Math.min(remainingPKP, 190000000);
+                tax += tier2 * 0.15;
+                remainingPKP -= tier2;
+            }
+
+            if (remainingPKP > 0) {
+                const tier3 = Math.min(remainingPKP, 250000000);
+                tax += tier3 * 0.25;
+                remainingPKP -= tier3;
+            }
+
+            if (remainingPKP > 0) {
+                tax += remainingPKP * 0.30;
+            }
+
+            const monthlyTax = tax / 12;
+
+            // Display results
+            document.getElementById('grossIncome').textContent = toRupiah(grossIncomeMonthly);
+            document.getElementById('jobCost').textContent = toRupiah(jobCostMonthly);
+            document.getElementById('bpjsValue').textContent = toRupiah(bpjs);
+            document.getElementById('nettoAnnual').textContent = toRupiah(nettoAnnual);
+            document.getElementById('pkpPPH21').textContent = toRupiah(pkp);
+            document.getElementById('pph21Annual').textContent = toRupiah(Math.round(tax));
+            document.getElementById('pph21Monthly').textContent = toRupiah(Math.round(monthlyTax));
+
+            document.getElementById('pph21Result').classList.add('show');
+        }
+
+        // Reset Form
+        function resetForm(formId) {
+            document.getElementById(formId).reset();
+            const resultBox = document.querySelector('.result-box.show');
+            if (resultBox) {
+                resultBox.classList.remove('show');
+            }
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                // Remove active class from all pages
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                // Show corresponding page
+                const pageId = this.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('SW registered:', registration);
+                }).catch(error => {
+                    console.log('SW registration failed:', error);
+                });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBtn = document.createElement('button');
+        installBtn.id = 'installBtn';
+        installBtn.innerHTML = '📲 Instal Aplikasi';
+        installBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; background: #34a853; color: white; border: none; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1000; display: none;';
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+            document.body.appendChild(installBtn);
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('User response:', outcome);
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA installed successfully');
+            installBtn.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
